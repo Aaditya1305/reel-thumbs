@@ -1,0 +1,37 @@
+"""Command line: reel-thumbs video.mp4 [--count 4] [--out DIR] [--title "text"]
+
+Prints the picked thumbnails as JSON. Exits non-zero with a clear
+error when ffmpeg is missing or the video cannot be probed.
+"""
+
+import argparse
+import json
+import sys
+
+from .thumbs import pick_thumbnails
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        prog="reel-thumbs",
+        description="Pick the best thumbnail frames from a video.")
+    parser.add_argument("video", help="video file to pick thumbnails from")
+    parser.add_argument("--count", type=int, default=4,
+                        help="how many thumbnails to pick (default: 4)")
+    parser.add_argument("--out", default=".",
+                        help="directory for extracted frames (default: .)")
+    parser.add_argument("--title", default=None,
+                        help="optional title text overlaid on the winner")
+    args = parser.parse_args(argv)
+    try:
+        picks = pick_thumbnails(args.video, count=args.count,
+                                out_dir=args.out, title=args.title)
+    except (FileNotFoundError, RuntimeError) as exc:
+        print(f"reel-thumbs: error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(picks, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
