@@ -5,6 +5,7 @@ import json
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -214,6 +215,18 @@ def test_pick_thumbnails_missing_video(tmp_path):
 
 
 @NEEDS_FFMPEG
+def test_pick_thumbnails_accepts_path_objects(test_video, tmp_path):
+    """video_path and out_dir accept pathlib.Path, not just strings."""
+    assert isinstance(test_video, Path)
+    assert isinstance(tmp_path, Path)
+    picks = pick_thumbnails(test_video, count=2, out_dir=tmp_path)
+    assert len(picks) == 2
+    for p in picks:
+        assert Path(p["path"]).exists()
+        assert Path(p["path"]).parent.parent == tmp_path
+
+
+@NEEDS_FFMPEG
 def test_pick_thumbnails_unreadable_file(tmp_path):
     bad = tmp_path / "not-a-video.mp4"
     bad.write_text("this is not a video")
@@ -226,6 +239,16 @@ def test_pick_thumbnails_unreadable_file(tmp_path):
 @NEEDS_FFMPEG
 def test_cli_picks_and_prints_json(test_video, tmp_path, capsys):
     rc = cli.main([str(test_video), "--count", "2", "--out", str(tmp_path)])
+    assert rc == 0
+    picks = json.loads(capsys.readouterr().out)
+    assert len(picks) == 2
+    assert all("score" in p for p in picks)
+
+
+@NEEDS_FFMPEG
+def test_cli_accepts_path_arguments(test_video, tmp_path, capsys):
+    """main() also accepts pathlib.Path entries in argv."""
+    rc = cli.main([test_video, "--count", "2", "--out", tmp_path])
     assert rc == 0
     picks = json.loads(capsys.readouterr().out)
     assert len(picks) == 2

@@ -172,11 +172,16 @@ def pick_thumbnails(video_path, count=4, out_dir=".", title=None):
     [{path, score, reason, time, detail}]. Title overlay is applied
     to the winner only when title is given.
 
+    `video_path` and `out_dir` accept a plain string or a
+    `pathlib.Path` — both are converted with `Path()` first, so an
+    existing `Path` works unchanged.
+
     Requires ffmpeg and ffprobe on PATH. Raises FileNotFoundError
     when the video does not exist and RuntimeError when ffmpeg is
     missing or the video cannot be probed.
     """
     video_path = Path(video_path)
+    out_dir = Path(out_dir)
     if not video_path.exists():
         raise FileNotFoundError(f"video not found: {video_path}")
     if shutil.which("ffmpeg") is None or shutil.which("ffprobe") is None:
@@ -184,7 +189,7 @@ def pick_thumbnails(video_path, count=4, out_dir=".", title=None):
             "ffmpeg is required but was not found on PATH. "
             "Install it first: https://ffmpeg.org/download.html "
             "(e.g. `sudo apt-get install -y ffmpeg` on Ubuntu).")
-    frames = _extract_frames(video_path, count, Path(out_dir) / "frames")
+    frames = _extract_frames(video_path, count, out_dir / "frames")
     if not frames:
         raise RuntimeError(
             f"could not probe or extract frames from {video_path} — "

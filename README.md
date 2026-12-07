@@ -45,7 +45,16 @@ for p in picks:
     print(p["time"], p["score"], p["reason"], p["path"])
 # e.g. 12.5 7.2 sharp, well exposed thumbs/frames/frame-05.jpg
 # ...
+
+# Both path arguments also accept a pathlib.Path
+from pathlib import Path
+picks = pick_thumbnails(Path("my-video.mp4"), count=4,
+                        out_dir=Path("thumbs"),
+                        title="Why most savers lose")
 ```
+
+`pick_thumbnails` converts `video_path` and `out_dir` with `Path()`
+first, so a plain string and a `pathlib.Path` work interchangeably.
 
 ## CLI
 
@@ -71,7 +80,9 @@ scores depend on your video):
 ```
 
 Exit code is non-zero with a plain error message when ffmpeg is
-missing or the video cannot be probed.
+missing or the video cannot be probed. The `video` and `--out`
+paths are strings on the command line; when `reel_thumbs.__main__.main()`
+is called from Python instead, `pathlib.Path` arguments work too.
 
 ## Who this is for
 
