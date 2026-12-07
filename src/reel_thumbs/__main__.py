@@ -2,16 +2,25 @@
 
 Prints the picked thumbnails as JSON. Exits non-zero with a clear
 error when ffmpeg is missing or the video cannot be probed.
+
+Path arguments may be plain strings or `pathlib.Path` objects —
+`main()` converts any `Path` in argv to a string before parsing,
+and `pick_thumbnails` itself converts with `Path()` first.
 """
 
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .thumbs import pick_thumbnails
 
 
 def main(argv=None):
+    if argv is not None:
+        # argparse only understands strings; accept pathlib.Path too
+        # (handy when main() is called from Python, not a shell).
+        argv = [str(a) if isinstance(a, Path) else a for a in argv]
     parser = argparse.ArgumentParser(
         prog="reel-thumbs",
         description="Pick the best thumbnail frames from a video.")
