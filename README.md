@@ -10,8 +10,10 @@ score comes from the pixels in the video.
 
 ## Install
 
+Not on PyPI yet — install from GitHub:
+
 ```bash
-pip install reel-thumbs
+pip install git+https://github.com/namankumarchotia-jpg/reel-thumbs.git
 ```
 
 **ffmpeg is required at runtime.** The package calls `ffmpeg` and
@@ -30,7 +32,8 @@ clear error instead of silently returning nothing.
 ```python
 from reel_thumbs import score_frame, pick_thumbnails
 
-# Score a single frame
+# Score a single frame (example output for one frame —
+# your frame's numbers will differ)
 print(score_frame("frame.jpg"))
 # {'score': 6.8, 'sharpness': 4.8, 'exposure': 2.0, 'face': 0.0,
 #  'mean_brightness': 118.4, 'reason': 'sharp, well exposed'}
@@ -40,7 +43,7 @@ picks = pick_thumbnails("my-video.mp4", count=4, out_dir="thumbs",
                         title="Why most savers lose")
 for p in picks:
     print(p["time"], p["score"], p["reason"], p["path"])
-# 12.5 7.2 sharp, well exposed thumbs/frames/frame-05.jpg
+# e.g. 12.5 7.2 sharp, well exposed thumbs/frames/frame-05.jpg
 # ...
 ```
 
@@ -50,7 +53,8 @@ for p in picks:
 reel-thumbs my-video.mp4 --count 4 --out thumbs --title "Why most savers lose"
 ```
 
-Prints the picked thumbnails as JSON:
+Prints the picked thumbnails as JSON (example — paths, times and
+scores depend on your video):
 
 ```json
 [
